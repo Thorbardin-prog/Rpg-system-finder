@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tavernen-System-Finder | Welches RPG passt zu dir?</title>
+    <meta name="description" content="Finde in 30 Sekunden heraus, welches Pen-and-Paper-System am besten zu deinem Spielstil passt.">
+
+    <!-- Open Graph: für schöne Vorschauen in Discord, WhatsApp & Co. -->
+    <meta property="og:title" content="Tavernen-System-Finder">
+    <meta property="og:description" content="Finde in 30 Sekunden heraus, welches Pen-and-Paper-System am besten zu deinem Spielstil passt!">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#ff9f1c">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e24;
+            color: #f5f5f5;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #2b2b36;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h1 {
+            color: #ff9f1c;
+            text-align: center;
+            border-bottom: 2px solid #ff9f1c;
+            padding-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+        .control-group {
+            margin-bottom: 25px;
+        }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2ec4b6;
+        }
+        .value-badge {
+            background-color: #383844;
+            color: #ff9f1c;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            min-width: 20px;
+            text-align: center;
+        }
+        .description {
+            font-size: 0.85em;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #ff9f1c;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #d3d3d3;
+            margin-top: 4px;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            color: #f5f5f5;
+            cursor: pointer;
+        }
+        .checkbox-label input {
+            cursor: pointer;
+        }
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            background-color: #ff9f1c;
+            color: #1e1e24;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #e38d13;
+        }
+        button.secondary {
+            background-color: transparent;
+            color: #f5f5f5;
+            border: 2px solid #4a4a58;
+        }
+        button.secondary:hover {
+            background-color: #383844;
+        }
+        #results {
+            margin-top: 30px;
+        }
+        #hint {
+            font-size: 0.85em;
+            color: #a0a0a0;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .result-card {
+            background-color: #383844;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 5px solid #2ec4b6;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .result-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0;
+        }
+        .match-score {
+            background-color: #2ec4b6;
+            color: #1e1e24;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .tags {
+            font-size: 0.8em;
+            color: #ff9f1c;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+        .why {
+            font-size: 0.8em;
+            color: #2ec4b6;
+            margin-top: 8px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tavernen-System-Finder</h1>
+    <p class="subtitle">Finde heraus, welches Rollenspielsystem am besten zu dir passt!</p>
+
+    <div class="control-group">
+        <div class="label-row">
+            <label for="complexity">Regelkomplexität (Crunch vs. Fluff)</label>
+            <span class="value-badge" id="complexity-val">3</span>
+        </div>
+        <div class="description">Lieber lockeres Erzählen oder detaillierte Regeln für jeden Handgriff?</div>
+        <input type="range" id="complexity" min="1" max="5" value="3">
+        <div class="slider-labels"><span>Wenig Regeln</span><span>Mittelfeld</span><span>Simulation</span></div>
+    </div>
+
+    <div class="control-group">
+        <div class="label-row">
+            <label for="combat">Kampf & Taktik</label>
+            <span class="value-badge" id="combat-val">3</span>
+        </div>
+        <div class="description">Kämpfe lieber im Kopf beschreiben oder hochgradig taktisch auf dem Rasterbrett?</div>
+        <input type="range" id="combat" min="1" max="5" value="3">
+        <div class="slider-labels"><span>Kopfkino</span><span>Standard</span><span>Taktisches Brett</span></div>
+    </div>
+
+    <div class="control-group">
+        <div class="label-row">
+            <label for="build">Charakterbau & Optimierung</label>
+            <span class="value-badge" id="build-val">3</span>
+        </div>
+        <div class="description">Feste, einfache Klassen oder komplexe Punktesysteme zum Austüfteln von Synergien?</div>
+        <input type="range" id="build" min="1" max="5" value="3">
+        <div class="slider-labels"><span>Klare Klassen</span><span>Hybride</span><span>Point-Buy</span></div>
+    </div>
+
+    <div class="control-group">
+        <div class="label-row">
+            <label for="lethality">Tödlichkeit & Stimmung</label>
+            <span class="value-badge" id="lethality-val">3</span>
+        </div>
+        <div class="description">Spielt ihr unsterbliche Helden oder einfache Sterbliche, wo jeder Fehler tödlich sein kann?</div>
+        <input type="range" id="lethality" min="1" max="5" value="3">
+        <div class="slider-labels"><span>Epische Helden</span><span>Ausgeglichen</span><span>Dreckig & Tödlich</span></div>
+    </div>
+
+    <div class="control-group">
+        <label>Bevorzugtes Setting</label>
+        <div class="checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" name="setting" value="fantasy" checked> Fantasy</label>
+            <label class="checkbox-label"><input type="checkbox" name="setting" value="scifi"> Sci-Fi / Cyberpunk</label>
+            <label class="checkbox-label"><input type="checkbox" name="setting" value="modern"> Modern / Horror</label>
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button onclick="calculateMatches()">System suchen</button>
+        <button class="secondary" onclick="resetForm()">Zurücksetzen</button>
+    </div>
+    <div id="hint"></div>
+
+    <div id="results"></div>
+</div>
+
+<script>
+    // Datenbank der RPG-Systeme (1 = niedrig/wenig, 5 = hoch/viel)
+    const systems = [
+        { name: "Das Schwarze Auge (DSA)", complexity: 5, combat: 3, build: 5, lethality: 4, settings: ["fantasy"], desc: "Detaillierte Weltensimulation. Ein Paradies für Tüftler, die auch alltägliche Dinge wie Kochen oder Schmieden genau ausspielen wollen." },
+        { name: "Pathfinder 2e", complexity: 4, combat: 5, build: 5, lethality: 3, settings: ["fantasy"], desc: "Hochtaktisch und extrem modular. Das perfekte System für Leute, die gerne an Synergien feilen und Builds optimieren." },
+        { name: "Dungeons & Dragons 5e", complexity: 3, combat: 4, build: 3, lethality: 2, settings: ["fantasy"], desc: "Der weltweite Klassiker. Zugänglich, cineastisch und fokussiert auf heldenhafte Taten mit klaren Klassenstrukturen." },
+        { name: "Vampire: The Masquerade", complexity: 2, combat: 1, build: 4, lethality: 4, settings: ["modern"], desc: "Tiefer erzählerischer Fokus, Intrigen und moralische Grauzonen in einer modernen, düsteren Welt. Kampf ist oft Nebensache." },
+        { name: "Shadowrun", complexity: 5, combat: 4, build: 5, lethality: 4, settings: ["fantasy", "scifi"], desc: "Cyberpunk trifft auf Magie. Mechanisch extrem tiefgehend für detaillierte Heists in einer gnadenlosen Zukunft." },
+        { name: "Call of Cthulhu", complexity: 2, combat: 1, build: 2, lethality: 5, settings: ["modern"], desc: "Ermittlungsfokus und purer kosmischer Horror. Charaktere sind extrem verletzlich, Kämpfe bedeuten oft den sicheren Tod." },
+        { name: "Cyberpunk RED", complexity: 3, combat: 4, build: 3, lethality: 4, settings: ["scifi"], desc: "Schnelle Action in einer dystopischen Zukunft. Tödliche Kämpfe, Cyberware und Neon-Ästhetik." },
+        { name: "Blades in the Dark", complexity: 2, combat: 2, build: 2, lethality: 3, settings: ["fantasy", "scifi"], desc: "Fokussiert auf kreative Heists und erzählerische Freiheiten. Regeln strukturieren die Story, simulieren aber nicht die Physik." },
+        { name: "Fate Core", complexity: 1, combat: 2, build: 2, lethality: 2, settings: ["fantasy", "scifi", "modern"], desc: "Sehr leichtgewichtig und komplett Genre-agnostisch. Der Fokus liegt auf Charakterthemen (Aspekten), nicht auf Zahlen." },
+        { name: "Savage Worlds", complexity: 3, combat: 4, build: 3, lethality: 3, settings: ["fantasy", "scifi", "modern"], desc: "Schnelle, generische Regeln ('Fast, Furious, Fun'), die für fast jedes Setting angepasst werden können." },
+        { name: "Warhammer Fantasy Roleplay", complexity: 4, combat: 3, build: 3, lethality: 5, settings: ["fantasy"], desc: "Grim-dark Fantasy, in der Helden schnell sterben können. Karrierebasierter Charakterbau statt klassischer Klassen." },
+        { name: "Cypher System (Numenera)", complexity: 2, combat: 2, build: 2, lethality: 3, settings: ["fantasy", "scifi"], desc: "Erzählerisch leicht, mit einem einzigen zentralen Zielwert für Aktionen. Fokus liegt auf Beschreibung statt Regelmechanik." },
+        { name: "Alien RPG", complexity: 3, combat: 3, build: 2, lethality: 5, settings: ["scifi"], desc: "Klaustrophobischer Sci-Fi-Horror mit einem Stress-Mechanismus, der die Anspannung mechanisch abbildet." },
+        { name: "GURPS", complexity: 5, combat: 4, build: 5, lethality: 4, settings: ["fantasy", "scifi", "modern"], desc: "Das universelle Punktesystem schlechthin. Simuliert jedes Setting und jede Fähigkeit extrem detailliert – nichts für Regelmuffel." },
+        { name: "Traveller", complexity: 4, combat: 3, build: 3, lethality: 4, settings: ["scifi"], desc: "Der Sci-Fi-Klassiker mit Fokus auf Weltraumhandel, Erkundung und lebensgefährlicher Charaktererschaffung schon vor Spielbeginn." },
+        { name: "Apocalypse World / PbtA", complexity: 2, combat: 2, build: 2, lethality: 3, settings: ["scifi", "modern"], desc: "Begründet das 'Powered by the Apocalypse'-Genre: schlanke Regeln, die sich ganz auf zwischenmenschliche Dynamiken und Fiktion konzentrieren." },
+        { name: "Mörk Borg", complexity: 1, combat: 3, build: 1, lethality: 5, settings: ["fantasy"], desc: "Ultraminimalistisches, düsteres Endzeit-Fantasy. Charaktere sterben schnell, die Regeln passen auf wenige Seiten." },
+        { name: "Star Wars: Edge of the Empire", complexity: 3, combat: 3, build: 3, lethality: 3, settings: ["scifi"], desc: "Erzählwürfel statt klassischer Zahlen – Ergebnisse liefern automatisch dramatische Story-Twists statt nur Erfolg/Misserfolg." },
+        { name: "Werewolf: The Apocalypse", complexity: 3, combat: 3, build: 3, lethality: 4, settings: ["modern"], desc: "Urban Fantasy mit starkem Fokus auf Rage, Rudel-Politik und Umweltthemen. Kämpfe können sehr brutal werden." },
+        { name: "Kids on Bikes", complexity: 1, combat: 1, build: 1, lethality: 1, settings: ["modern"], desc: "Sehr leichtgewichtig, ideal für Genre-Mischungen wie Stranger Things. Fokus liegt komplett auf gemeinsamem Erzählen." },
+        { name: "13th Age", complexity: 3, combat: 4, build: 3, lethality: 3, settings: ["fantasy"], desc: "D&D-artiges Fantasy mit erzählerischen 'One Unique Things' und Beziehungswerten statt reiner Zahlen-Optimierung." }
+    ];
+
+    // Live-Anzeige der Reglerwerte
+    ["complexity", "combat", "build", "lethality"].forEach(id => {
+        const slider = document.getElementById(id);
+        const badge = document.getElementById(id + "-val");
+        slider.addEventListener("input", () => badge.textContent = slider.value);
+    });
+
+    function resetForm() {
+        ["complexity", "combat", "build", "lethality"].forEach(id => {
+            document.getElementById(id).value = 3;
+            document.getElementById(id + "-val").textContent = "3";
+        });
+        document.querySelectorAll('input[name="setting"]').forEach(cb => cb.checked = (cb.value === "fantasy"));
+        document.getElementById("results").innerHTML = "";
+        document.getElementById("hint").textContent = "";
+    }
+
+    function calculateMatches() {
+        const uComp = parseInt(document.getElementById('complexity').value);
+        const uComb = parseInt(document.getElementById('combat').value);
+        const uBuild = parseInt(document.getElementById('build').value);
+        const uLeth = parseInt(document.getElementById('lethality').value);
+
+        const selectedSettings = Array.from(document.querySelectorAll('input[name="setting"]:checked')).map(cb => cb.value);
+        const hint = document.getElementById('hint');
+
+        if (selectedSettings.length === 0) {
+            hint.textContent = "Bitte wähle mindestens ein Setting aus.";
+            document.getElementById("results").innerHTML = "";
+            return;
+        }
+        hint.textContent = "";
+
+        const dims = [
+            { key: "complexity", label: "Regelkomplexität", val: uComp },
+            { key: "combat", label: "Kampf & Taktik", val: uComb },
+            { key: "build", label: "Charakterbau", val: uBuild },
+            { key: "lethality", label: "Tödlichkeit", val: uLeth }
+        ];
+
+        let results = systems.map(sys => {
+            const diff = Math.abs(sys.complexity - uComp) +
+                         Math.abs(sys.combat - uComb) +
+                         Math.abs(sys.build - uBuild) +
+                         Math.abs(sys.lethality - uLeth);
+
+            let score = (1 - (diff / 16)) * 100;
+
+            const settingMatch = sys.settings.some(s => selectedSettings.includes(s));
+            if (!settingMatch) score -= 30;
+            else score += 10;
+
+            score = Math.min(100, Math.max(0, Math.round(score)));
+
+            // Beste passende Dimension für die Begründung finden
+            const bestDim = dims.reduce((best, d) => {
+                const d2 = Math.abs(sys[d.key] - d.val);
+                return d2 < best.diff ? { ...d, diff: d2 } : best;
+            }, { diff: Infinity });
+
+            let why = settingMatch
+                ? `Trifft gut bei "${bestDim.label}" und passt zu deinem Setting.`
+                : `Mechanisch nah dran, aber keines deiner gewählten Settings.`;
+
+            return { ...sys, score, why };
+        });
+
+        results.sort((a, b) => b.score - a.score);
+        const top3 = results.slice(0, 3);
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = "<h2>Eure Empfehlungen:</h2>";
+
+        top3.forEach((sys, index) => {
+            const color = index === 0 ? "#ff9f1c" : "#2ec4b6";
+            resultsDiv.innerHTML += `
+                <div class="result-card" style="border-left-color: ${color}">
+                    <div class="result-header">
+                        <h3 class="result-title">${sys.name}</h3>
+                        <span class="match-score" style="background-color: ${color}">${sys.score}% Match</span>
+                    </div>
+                    <div class="tags">Setting: ${sys.settings.join(", ").toUpperCase()}</div>
+                    <p style="font-size: 0.9em; margin-bottom: 4px;">${sys.desc}</p>
+                    <div class="why">${sys.why}</div>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
